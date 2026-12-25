@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1'>
+  <title>Fieldnotes · Portugal Person Finder</title>
+  <link rel='stylesheet' href='styles.css'>
+  <script defer src='https://cdn.jsdelivr.net/npm/marked/marked.min.js'></script>
+  <script defer src='https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js'></script>
+  <script defer src='finder.js'></script>
+</head>
+<body>
+  <header>
+    <div class='brand'><b>F</b> Fieldnotes</div>
+    <nav><a href='index.html'>Explorer</a><a href='history.html'>Search history</a><button id='keysBtn'>Settings</button></nav>
+  </header>
+  <main>
+    <section id='finderWorkspace'>
+      <p class='eyebrow'>RESEARCH DESK / PORTUGAL</p>
+      <h1>Portugal Person Finder</h1>
+      <p class='lead'>Search public Portuguese-language sources for a person, keyword, YouTube passage, or public profile.</p>
+      <form id='finderForm' class='panel'>
+        <label for='finderTerm'>Person name or public keyword</label>
+        <div class='row'><input id='finderTerm' required maxlength='240' placeholder='e.g. Porto researcher or a public name'><button class='primary'>Run finder</button></div>
+        <small>Search Arquivo.pt, LurkAPI YouTube titles and transcripts, Arcmira transcript passages, Social Fetch X posts and profiles, and DuckDuckGo biography data. Treat matches as leads, not confirmed identities.</small>
+      </form>
+      <section class='panel'>
+        <div class='bar'><h2>Collected public evidence</h2><span id='profileCount' class='tag'>0 records</span></div>
+        <p id='profileStatus' role='status'>Enter a public name or keyword to begin.</p>
+        <div id='finderResults'></div>
+      </section>
+      <section class='panel'>
+        <div class='bar'><h2>AI Analysis</h2><span class='tag'>Markdown preview</span></div>
+        <p>Uses Abliteration · abliterated-model-large-flash to summarize the collected evidence with SWOT and inconsistencies.</p>
+        <button id='analysisBtn' disabled>Generate AI analysis</button>
+        <p id='analysisStatus' role='status'></p>
+        <div id='analysisOutput' class='markdown' aria-live='polite'></div>
+      </section>
+      <section class='panel'>
+        <h2>Illustrated avatars</h2>
+        <p>Two complete fictional illustrations inspired by the collected keywords: a real-world avatar and a virtual symbolic avatar. They are not likenesses of the person.</p>
+        <label for='avatarModel'>Image generation model</label>
+        <select id='avatarModel'>
+          <option value='gen4_image'>Runway · gen4_image</option>
+          <option value='gpt-image-2.6-flare'>OpenAI · gpt-image-2.6-flare</option>
+        </select>
+        <button id='generateAvatars' disabled>Generate two avatars · paid credits</button>
+        <p id='avatarStatus' role='status'></p>
+        <div id='avatars' aria-live='polite'></div>
+      </section>
+    </section>
+    <section id='keysPanel' hidden>
+      <p class='eyebrow'>WORKSPACE / CONFIGURATION</p>
+      <h1>Finder settings</h1>
+      <form id='keysForm' class='panel'>
+        <h2>Provider access</h2>
+        <small>Keys stay in this page's memory until reload and are saved to this app's MongoDB backend.</small>
+        <label for='flash'>Abliteration · abliterated-model-large-flash</label>
+        <input id='flash' type='password' autocomplete='off' maxlength='512'>
+        <label for='runway'>Runway · gen4_image</label>
+        <input id='runway' type='password' autocomplete='off' maxlength='512'>
+        <label for='openai'>OpenAI · gpt-image-2.6-flare</label>
+        <input id='openai' type='password' autocomplete='off' maxlength='512'>
+        <label for='arcmira'>Arcmira API key</label>
+        <input id='arcmira' type='password' autocomplete='off' maxlength='512'>
+        <label for='lurk'>LurkAPI API key</label>
+        <input id='lurk' type='password' autocomplete='off' maxlength='512'>
+        <label for='social'>Social Fetch API key</label>
+        <input id='social' type='password' autocomplete='off' maxlength='512'>
+        <small>Arcmira searches YouTube transcript passages. LurkAPI provides YouTube titles and transcripts. Social Fetch supplies X posts and profiles. The OpenAI key is used only when gpt-image-2.6-flare is selected for avatars.</small>
+        <div class='row'><button class='primary'>Apply keys</button><button type='button' id='closeKeys'>Back to finder</button></div>
+        <p id='keysSaved' role='status'></p>
+      </form>
+    </section>
+  </main>
+  <footer>FIELDNOTES <span>Portugal Person Finder</span></footer>
+</body>
+</html>

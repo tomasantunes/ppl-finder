@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width,initial-scale=1'>
+  <title>Fieldnotes · Public record explorer</title>
+  <link rel='stylesheet' href='styles.css'>
+  <script defer src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'></script>
+  <script defer src='app.js'></script>
+</head>
+<body>
+  <header>
+    <div class='brand'><b>F</b> Fieldnotes</div>
+    <nav><button id='explore'>Explorer</button><a href='finder.html'>Portugal Person Finder</a><button id='settingsBtn'>Settings</button></nav>
+  </header>
+  <main>
+    <section id='workspace'>
+      <p class='eyebrow'>RESEARCH DESK / 01</p>
+      <h1>Public record explorer</h1>
+      <p class='lead'>Find a public profile. Follow the evidence back to its source.</p>
+      <form id='searchForm' class='panel'>
+        <label for='source'>Collection</label>
+        <select id='source'>
+          <option value='people'>People · Wikidata</option>
+          <option value='wikidata'>All entities · Wikidata</option>
+          <option value='gdelt'>News coverage · GDELT</option>
+          <option value='gleif'>Legal entities · GLEIF</option>
+          <option value='arquivo'>Archived pages · Arquivo.pt</option>
+          <option value='ted'>Procurement · TED Europa</option>
+          <option value='arcmira'>Spoken passages · Arcmira</option>
+          <option value='reddit'>Posts · Reddit (r/portugal)</option>
+          <option value='lurk'>YouTube videos · LurkAPI</option>
+          <option value='social'>Bluesky posts · Social Fetch</option>
+          <option value='twitter'>Posts &amp; profiles · X (Twitter) via Social Fetch</option>
+        </select>
+        <div id='twitterOptions' hidden>
+          <label for='twitterSection'>X search section</label>
+          <select id='twitterSection'>
+            <option value='latest'>Latest posts</option>
+            <option value='top'>Top posts</option>
+            <option value='people'>People</option>
+            <option value='photos'>Photos</option>
+            <option value='videos'>Videos</option>
+          </select>
+        </div>
+        <label for='term' id='termLabel'>Name or public keyword</label>
+        <div class='row'><input id='term' required maxlength='240' placeholder='e.g. Ada Lovelace'><button class='primary'>Search records</button></div>
+        <small>Use public names and keywords, not private contact details. Matches from different sources are not assumed to identify the same person.</small>
+      </form>
+      <section class='panel'>
+        <div class='bar'><h2>Search results</h2><span id='count' class='tag'>0 records</span></div>
+        <p id='status' role='status'>Choose a collection and enter a search term to begin.</p>
+        <div class='scroll'><table><thead><tr><th>Record</th><th>Context</th><th>Source</th></tr></thead><tbody id='rows'></tbody></table></div>
+        <div class='paging'><button id='prev' disabled>Previous</button><span id='page'>—</span><button id='next' disabled>Next</button></div>
+      </section>
+      <section id='detail' class='panel' hidden>
+        <div class='detail-head'>
+          <div><p class='eyebrow'>SELECTED RECORD</p><h2 id='name'></h2></div>
+          <div class='detail-actions'><button type='button' id='exportPdf'>Export PDF</button><button type='button' id='closeDetail'>Close</button></div>
+        </div>
+        <p id='context'></p>
+        <div id='links'></div>
+        <h3>Extended search</h3>
+        <p id='detailStatus' role='status'></p>
+        <button type='button' id='detailRetry' hidden>Retry extended search</button>
+        <div id='detailResults'></div>
+        <h3>Keyword cloud</h3>
+        <div id='cloud'></div>
+        <h3>Evidence map</h3>
+        <canvas id='map' width='800' height='330' aria-label='Selected record and its source metadata'></canvas>
+        <h3>Research brief</h3>
+        <small>The selected public metadata and your question are sent to Abliteration when a key is set. The brief evaluates the evidence, not private traits or presumed relationships.</small>
+        <form id='askForm' class='row'><input id='question' maxlength='500' aria-label='Research question' placeholder='What does this record establish?'><button>Ask Flash</button></form>
+        <div id='brief' role='status'></div>
+        <h3>Illustrated avatars</h3>
+        <p>Two fictional illustrations inspired by the record's keywords: an editorial emblem and a virtual avatar with a dream-world motif. Not likenesses or predictions.</p>
+        <label for='imageModel'>Image generation model</label>
+        <select id='imageModel'>
+          <option value='gen4_image'>Runway · gen4_image</option>
+          <option value='gpt-image-2.6-flare'>OpenAI · gpt-image-2.6-flare</option>
+        </select>
+        <button id='illustrate'>Generate two images · paid credits</button>
+        <div id='art' aria-live='polite'></div>
+      </section>
+    </section>
+    <section id='settings' hidden>
+      <p class='eyebrow'>WORKSPACE / CONFIGURATION</p>
+      <h1>Settings</h1>
+      <form id='config' class='panel'>
+        <h2>Provider access</h2>
+        <small>Keys stay in this page's memory until reload and are saved to this app's MongoDB backend. Requests pass through this app's backend to the selected provider.</small>
+        <label for='flash'>Abliteration · abliterated-model-large-flash</label>
+        <input id='flash' type='password' autocomplete='off' maxlength='512'>
+        <label for='runway'>Runway · gen4_image</label>
+        <input id='runway' type='password' autocomplete='off' maxlength='512'>
+        <label for='openai'>OpenAI · gpt-image-2.6-flare</label>
+        <input id='openai' type='password' autocomplete='off' maxlength='512'>
+        <label for='contact'>Public project contact URL</label>
+        <input id='contact' type='url' placeholder='https://your-project.org/contact' maxlength='180'>
+        <small>Required for Wikidata unless configured by the operator. Use a public project page, not a secret: this contact identifies the app to OSINT providers.</small>
+        <h2>Search providers</h2>
+        <small>Add keys for the extra collections you want to search. Selecting a record also searches every configured provider.</small>
+        <label for='arcmira'>Arcmira API key</label>
+        <input id='arcmira' type='password' autocomplete='off' maxlength='512'>
+        <label for='redditId'>Reddit client ID</label>
+        <input id='redditId' autocomplete='off' maxlength='512'>
+        <label for='redditSecret'>Reddit client secret</label>
+        <input id='redditSecret' type='password' autocomplete='off' maxlength='512'>
+        <label for='redditAgent'>Reddit user agent</label>
+        <input id='redditAgent' autocomplete='off' maxlength='300' placeholder='macos:com.example.fieldnotes:v1.0 (by /u/username)'>
+        <label for='lurk'>LurkAPI API key</label>
+        <input id='lurk' type='password' autocomplete='off' maxlength='512'>
+        <label for='social'>Social Fetch API key</label>
+        <input id='social' type='password' autocomplete='off' maxlength='512'>
+        <small>Reddit requires an approved Data API application and OAuth 2.0 client credentials. The client secret is used only for the backend token exchange, and access tokens are cached in backend memory until expiry. The Social Fetch key is used for both the Bluesky and X/Twitter collections.</small>
+        <button class='primary'>Apply settings</button>
+        <p id='saved' role='status'></p>
+      </form>
+    </section>
+  </main>
+  <footer>FIELDNOTES <span>Public-source research workspace</span></footer>
+</body>
+</html>
